@@ -12,6 +12,10 @@ that identify values along two paths. The [agreement](grammar/examples/attribute
 and [structure sharing](grammar/examples/conformance.qvr.md) examples use the
 two representations.
 
+To inspect the proof of a chart item, use [derivation
+trees](grammar/derivation.qvr.md). Their labels and lexical locations are
+chosen by the grammar or the analysis that projects the proof.
+
 ## What does a chart item say?
 
 Two grammars might agree that *the dog* is a noun phrase occupying the interval

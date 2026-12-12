@@ -42,6 +42,10 @@ descriptions encode, and [path queries](grammar/paths.qvr.md) test whether a
 solved graph contains a path matching a regular expression. A grammar defines
 its own sign types and structural constraints.
 
+Use [`grammar.derivation`](grammar/derivation.qvr.md) to inspect derivation
+trees and align their leaves with an input. A parametrized fold lets the
+same analysis operate on trees whose labels come from different formalisms.
+
 ## Run the examples and tests
 
 From this repository's root, run the following commands. Quivers reads the

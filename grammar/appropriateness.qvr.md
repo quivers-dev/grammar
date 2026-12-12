@@ -53,10 +53,10 @@ define licenses(h : S.Hierarchy, g : G.Graph, edge : D.Option[Int], expected : S
 
 ## Unlicensed attributes
 
-A description could satisfy every constraint on `agr` and still contain an
-attribute that the grammar does not license. To exclude such descriptions, we
-check each arc against the declarations for the sort of its source and all
-supertypes of that sort.
+Satisfying the constraints on `agr` leaves open whether the other attributes
+are licensed. We check each arc in the [feature structure](structures.qvr.md)
+against the declarations for the sort of its source and its supertypes in
+[the hierarchy](sorts.qvr.md).
 
 ```qvr
 define introduced(h : S.Hierarchy, source : S.Sort, key : String, fields : Fields) : Bool !{} =

@@ -3,7 +3,9 @@
 If one description of a noun phrase specifies that it is third person and
 another that it is singular, we should infer that it is third person singular
 regardless of the order in which we unify the two descriptions. The resulting
-description should be incompatible with one specifying plural number.
+description should be incompatible with one specifying plural number. We
+write the descriptions using [attribute notation](../notation.qvr.md) and
+combine them by [unification](../features.qvr.md).
 
 ```qvr
 import grammar.notation as N

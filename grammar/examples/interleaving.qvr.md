@@ -3,7 +3,8 @@
 Suppose that the two occurrences of *a* in *a b a b* constitute a single
 expression, as do the two occurrences of *b*. How would we state a rule that
 licenses this order of the four components while excluding both *a b b a* and *a
-a b b*?
+a b b*? The [yield signature](../yield.qvr.md) gives us a chart item with two
+intervals for each constituent.
 
 ## Stating the lexical restriction
 

@@ -10,7 +10,8 @@ of the string the constituent occupies. A grammar extending `Chart` determines
 how much information its category `X` encodes. The shared signature also
 declares the sentence category `S`. To see why a grammar might extend the
 inventory of items as well as the inventory of categories, consider the [example
-involving interleaving](grammar/examples/interleaving.qvr.md).
+involving interleaving](grammar/examples/interleaving.qvr.md), which extends
+[the two-interval signature](grammar/yield.qvr.md).
 
 ```qvr
 export deduction signature Chart

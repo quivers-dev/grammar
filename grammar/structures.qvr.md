@@ -126,12 +126,10 @@ where
 
 ## Identifying nodes
 
-There are two quite different reasons to rename a node. When combining
-descriptions, we want to avoid identifying nodes merely because we happened to
-give them the same name. We thus shift the names in one description out of the
-range of those in the other. When an equation does require us to identify two
-nodes, we replace every occurrence of the second name by the first, including
-any occurrences in the list of roots.
+Node identifiers are local to a description. To combine two descriptions, we
+shift the identifiers in one beyond the range used by the other. When an
+equation requires two nodes to be identical, we replace the second identifier
+with the first throughout the graph, including in the list of roots.
 
 ```qvr
 family Renaming : Type
@@ -306,8 +304,8 @@ where
 ## Solving a description
 
 Before solving the equations, we check that the subtype hierarchy is acyclic and
-that the node names are nonnegative. We then identify nodes, combine the sort
-requirements on each, and check that every node is reachable from a root. Which
+that node identifiers are nonnegative. We then identify nodes, combine the
+sort requirements on each, and check reachability from the roots. Which
 attributes a node of a particular sort can bear is a further question, addressed
 in the discussion of [appropriateness](appropriateness.qvr.md).
 
@@ -348,8 +346,8 @@ export define solve(h : S.Hierarchy, cycles : Cycles, g : Graph) : D.Option[Grap
 To combine a lexical description with a rule, we can identify its single root
 with a particular daughter using `unify_at`. We can also identify it with the
 value of a path starting at that daughter using `unify_path`, provided that the
-path is already defined. In either case we refine the value of every path ending
-at the node in question. The [agreement example](examples/conformance.qvr.md)
+path is already defined. In either case, the refinement applies to all paths
+that end at the same node. The [agreement example](examples/conformance.qvr.md)
 illustrates how a constraint on the subject can thereby constrain the predicate.
 
 ```qvr

@@ -10,8 +10,8 @@ Following [Kaplan and Maxwell (1988,
 over attributes. In this case, the relevant paths consist of zero or more
 occurrences of `comp` followed by a single occurrence of `obj`.
 
-We ask whether a path satisfying this description exists in a finite graph whose
-equations we have already solved. Constructing a graph that satisfies a set of
+We ask whether a path satisfying this description exists in a finite [feature
+structure](structures.qvr.md) whose equations we have already solved. Constructing a graph that satisfies a set of
 functional uncertainty equations is a separate problem.
 
 ```qvr

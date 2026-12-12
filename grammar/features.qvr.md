@@ -33,11 +33,10 @@ export define lookup(key : String, bundle : Bundle) : D.Option[String] !{} =
 
 ## Repeated attributes
 
-We could state twice that a noun phrase is singular without thereby ruling out
-any further noun phrases. Stating in addition that it is plural, on the other
-hand, rules out every noun phrase. We thus retain a single copy of each
-attribute–value pair, sorting the pairs by attribute and checking for
-inconsistent specifications even within a single description.
+Stating twice that a noun phrase is singular leaves the description equivalent
+to stating it once. Adding a plural specification makes the description
+inconsistent. We sort the pairs by attribute so that we can discard repeated
+pairs and detect conflicting values within a single description.
 
 ```qvr
 define insert(key : String, value : String, into : Bundle) : D.Option[Bundle] !{} =
@@ -104,8 +103,8 @@ export define unify(left : Bundle, right : Bundle) : D.Option[Bundle] !{} =
 
 ## Subsumption
 
-A bundle `general` subsumes a bundle `specific` just in case every constraint in
-the former already holds of the latter. We can thus test for subsumption by
+A bundle `general` subsumes a bundle `specific` just in case the latter
+entails the constraints of the former. We can thus test for subsumption by
 asking whether unifying the two bundles changes `specific`, disregarding the
 order and repetition of its fields. This presupposes that both bundles are
 consistent.

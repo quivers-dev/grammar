@@ -21,10 +21,11 @@ export family Hierarchy : Type deriving (Eq, Show)
 
 ## Following the hierarchy
 
-Every sort is a subtype of itself and of `AnySort`. To determine whether one
-named sort is a subtype of another, we follow the first sort’s immediate
-supertypes, keeping track of which names we have encountered in case the
-declarations contain a cycle.
+Subtyping is reflexive, and `AnySort` is its greatest element. To check a
+subtype relation between two declared sorts, we follow the immediate
+supertypes of the first and track the sorts we have visited along the path.
+[Feature structures](structures.qvr.md) use this hierarchy to combine sort
+constraints on a single node.
 
 ```qvr
 #! Check whether `x` is a subtype of `y`, visiting each named sort at most once

@@ -4,7 +4,8 @@ Consider two descriptions of a sentence with an embedded predicate. Both specify
 a matrix object and an embedded subject, but only the second requires that the
 object be the subject. To capture the sense in which the second description is
 more informative, we need to be able to compare the two descriptions
-independently of how we happen to have named their nodes.
+independently of the identifiers used in the two [feature
+structures](structures.qvr.md).
 
 ```qvr
 import std.data as D

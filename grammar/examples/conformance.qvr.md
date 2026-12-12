@@ -4,7 +4,8 @@ Two daughters may agree without sharing a head. To see how, consider a variant
 of the analysis in [Wintner and Francez (1995, Appendix
 A)](https://aclanthology.org/1995.iwpt-1.33/). We identify the mother’s head
 with the head of the second daughter. We identify only the values of `agr` on
-the two daughters’ heads, leaving the heads themselves distinct.
+the two daughters’ heads, leaving the heads themselves distinct. A
+[multirooted feature structure](../structures.qvr.md) records these equations.
 
 ```qvr
 import grammar.structures as G
@@ -65,8 +66,8 @@ Having two paths that end at the same node need not induce one. We can thus
 distinguish the two policies on cycles by equating a node with the value of its
 own `next` attribute.
 
-Under either policy, every node must be reachable from a root, its name must be
-nonnegative, and an atomic symbol must be a leaf.
+Both policies require reachability from a root, nonnegative node identifiers,
+and atomic symbols at leaves.
 
 ```qvr
 define feasible(policy : G.Cycles, facts : D.List[G.Fact]) : Bool !{} =
@@ -99,8 +100,9 @@ test "unique values are enforced after equating parents" =
 
 In the analysis in [Yasukawa (1984, Fig.
 6)](https://aclanthology.org/P84-1074/), the matrix object also serves as the
-subject of the embedded predicate. We can vary the names of the nodes
-independently of whether these two paths end at the same node. If only one
+subject of the embedded predicate. The node identifiers can vary independently
+of whether the two paths converge, so we use [graph
+generalization](../comparison.qvr.md) to compare what the paths require. If only one
 description requires that the two paths converge, we should lose this
 requirement in generalizing the descriptions.
 

@@ -4,7 +4,8 @@ Two derivations of an expression may assign it the same syntactic category and
 distinct interpretations. To keep track of both, we pair a category with an
 untyped lambda term. In parameterizing `Sign` by the type of the category, we
 allow grammars that differ in how they represent syntactic categories to use the
-same representation of meanings.
+same representation of meanings. The [chart signature](../grammar.qvr.md)
+provides the spans those grammars can associate with their signs.
 
 ```qvr
 import std.syntax.lambda as L

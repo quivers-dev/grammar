@@ -11,7 +11,7 @@ import grammar.derivation as V
 import std.data as D
 
 define proof() : V.Tree[String] !{} =
-    return V.Branch("root", D.Cons(V.Tip("noun", V.Unlocated), D.Cons(V.Tip("silent", V.AtBoundary(1)), D.Cons(V.Tip("noun", V.Unlocated), D.Nil))))
+    return V.DerivationBranch("root", D.Cons(V.Tip("noun", V.Unlocated), D.Cons(V.Tip("silent", V.AtBoundary(1)), D.Cons(V.Tip("noun", V.Unlocated), D.Nil))))
 
 define from_address(o : V.Occurrence[String]) : V.Location !{} =
     case o
@@ -54,7 +54,7 @@ identifies the first token omitted from the alignment.
 
 ```qvr
 define invalid_locations() : Bool !{} =
-    let repeated = V.Branch("root", D.Cons(V.Tip("a", V.AtToken(0)), D.Cons(V.Tip("b", V.AtToken(0)), D.Nil)))
+    let repeated = V.DerivationBranch("root", D.Cons(V.Tip("a", V.AtToken(0)), D.Cons(V.Tip("b", V.AtToken(0)), D.Nil)))
     let duplicate <- V.align[String](repeated, 2)
     let token = V.Tip("a", V.AtToken(1))
     let missing <- V.align[String](token, 2)

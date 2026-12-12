@@ -24,7 +24,7 @@ export family Location : Type deriving (Eq, Show)
 
 export family Tree[A : Type] : Type
     constructor Tip : A * Location -> Tree[A]
-    constructor Branch : A * D.List[Tree[A]] -> Tree[A]
+    constructor DerivationBranch : A * D.List[Tree[A]] -> Tree[A]
 
 export family Occurrence[A : Type] : Type deriving (Eq, Show)
     constructor Occurs : A * Location * D.List[Int] -> Occurrence[A]
@@ -42,7 +42,7 @@ define visit[A : Type](tree : Tree[A], backward : D.List[Int], tail : D.List[Occ
         Tip(label, location) =>
             let address <- D.reverse[Int](backward)
             return D.Cons(Occurs(label, location, address), tail)
-        Branch(_, children) =>
+        DerivationBranch(_, children) =>
             visit_children[A](children, backward, 0, tail)
 
 define visit_children[A : Type](children : D.List[Tree[A]], backward : D.List[Int], index : Int, tail : D.List[Occurrence[A]]) : D.List[Occurrence[A]] !{} =
@@ -71,7 +71,7 @@ define fold_at[A : Type, B : Type](tree : Tree[A], backward : D.List[Int], tip :
     case tree
         Tip(label, location) =>
             tip(Occurs(label, location, address))
-        Branch(label, children) =>
+        DerivationBranch(label, children) =>
             let results <- fold_children[A, B](children, backward, 0, tip, branch)
             branch(label, address, results)
 
@@ -104,7 +104,7 @@ where
         return Tip(label, position)
 
     define retain(label : A, address : D.List[Int], children : D.List[Tree[A]]) : Tree[A] !{} =
-        return Branch(label, children)
+        return DerivationBranch(label, children)
 ```
 
 ## Aligning a proof with an input

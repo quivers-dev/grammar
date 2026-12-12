@@ -1,4 +1,18 @@
-# What does a chart item say?
+# Grammar
+
+The `grammar` package defines the representations that QVR grammars share.
+This module provides the signature for chart items spanning a single interval.
+The [yield module](grammar/yield.qvr.md) extends it to constituents that can
+occupy two intervals, and [signs](grammar/sign.qvr.md) pair categories with
+lambda terms.
+
+For agreement over atomic values, use [feature bundles](grammar/features.qvr.md).
+[Feature structures](grammar/structures.qvr.md) also represent constraints
+that identify values along two paths. The [agreement](grammar/examples/attributes.qvr.md)
+and [structure sharing](grammar/examples/conformance.qvr.md) examples use the
+two representations.
+
+## What does a chart item say?
 
 Two grammars might agree that *the dog* is a noun phrase occupying the interval
 [0, 2) but differ in what else we can infer about it. For instance, a grammar

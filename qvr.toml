@@ -3,7 +3,7 @@ name = "grammar"
 version = "0.2.0"
 quivers = ">=0.87"
 modules = [
-    "grammar", "grammar.features", "grammar.sign", "grammar.yield",
+    "grammar", "grammar.address", "grammar.features", "grammar.sign", "grammar.yield",
     "grammar.notation", "grammar.sorts", "grammar.structures", "grammar.comparison",
     "grammar.appropriateness", "grammar.paths", "grammar.derivation",
 ]

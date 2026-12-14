@@ -85,7 +85,8 @@ Only *a b a b* allows us to satisfy the five endpoint identities of
 `interleave`, with $i, j, k, l, m = 0, 1, 2, 3, 4$, and there is exactly one
 way of doing so. In *a b b a*, the two *a*s occupy $[0, 1)$ and $[3, 4)$, so
 the *b*s would need to occupy $[1, 3)$ and a second interval that begins at
-$4$, and in *a a b b* the first *b* would need to begin at $1$.
+$4$, and in *a a b b* the first component of the *b*s would need to be the
+empty interval $[1, 1)$.
 
 ```qvr
 test "interleaving uses each component exactly once" [numbers=float64] =

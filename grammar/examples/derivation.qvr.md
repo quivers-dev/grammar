@@ -1,10 +1,29 @@
 # Aligning repeated entries and silent leaves
 
 Consider a proof whose first and last leaves both use the lexical entry
-`noun`. Because the leaves occur in reverse surface order, the address of a
-leaf differs from the index of the token it pronounces. We can assign
-locations from the addresses and then ask whether the proof accounts for
-both tokens. [Derivation trees](../derivation.qvr.md)
+`noun`, with a silent head between them. Because the leaves occur in reverse
+surface order, the address of a leaf differs from the index of the token it
+pronounces. Two questions arise: which token does each leaf pronounce, and
+does the proof account for every token of the input exactly once?
+
+We answer both with [derivation trees](../derivation.qvr.md). We first assign
+locations from the addresses and check the resulting alignment, we then
+check that each way an alignment can fail is reported, and we finally
+compute a measure of the proof that ignores its labels.
+
+## Locating two occurrences of one entry
+
+The proof has three leaves, at the addresses $0$, $1$, and $2$. The labels
+cannot tell the first leaf from the third, so the function `from_address`
+locates each by its address, sending the leaf at $0$ to token $1$ and the
+leaf at $2$ to token $0$. The silent head keeps its location at boundary
+$1$, between the two tokens.
+
+After [`map_locations`](../derivation.qvr.md), `leaves` still returns the
+occurrences in proof order, while [`align`](../derivation.qvr.md) returns the
+pronounced occurrences in input order, followed by the silent ones. The
+correspondence between located leaves and the tokens $\lbrace 0, 1 \rbrace$
+is a bijection, and so the alignment succeeds.
 
 ```qvr
 import grammar.derivation as V
@@ -48,9 +67,18 @@ test "addresses retain proof order while alignment follows input order" =
 
 ## When the alignment is incomplete
 
-A repeated token location and a missing token have different explanations.
-The former points to a token pronounced at two leaves, while the latter
-identifies the first token omitted from the alignment.
+Each condition on an alignment has its own error. A repeated token location
+and a missing token have different explanations: the former points to a
+token pronounced at two leaves, while the latter identifies the first token
+omitted from the alignment. Locations outside the input are reported
+separately for tokens, which must lie in $\lbrace 0, \ldots, n - 1 \rbrace$,
+and for boundaries, which must lie in $\lbrace 0, \ldots, n \rbrace$.
+
+The empty input is the boundary case for both ranges. It has no tokens and
+one boundary, so a tree that consists of a single silent leaf at boundary
+$0$ aligns with it. A negative length and an unlocated leaf are both
+rejected, the latter with the address of the leaf, which is $\varepsilon$
+when the leaf is the root.
 
 ```qvr
 define invalid_locations() : Bool !{} =
@@ -86,9 +114,16 @@ test "an empty input can contain a silent leaf at boundary zero" =
 
 ## Measuring a proof without using its labels
 
-The same operation can measure a tree built by any grammar. Here we sum the
-lengths of the paths to the leaves. The silent head contributes a path,
-whether or not it contributes a pronounced token.
+The same [`fold`](../derivation.qvr.md) can measure a tree built by any
+grammar. Here we sum the lengths of the paths from the root to the leaves.
+
+$$
+\sum_{u \text{ a leaf address}} |u| = 1 + 1 + 1 = 3
+$$
+
+The silent head contributes a path, whether or not it contributes a
+pronounced token. A measure that should count only pronounced material can
+inspect the location in each occurrence.
 
 ```qvr
 define sum(a : Int, b : Int) : Int !{} =
@@ -108,3 +143,8 @@ define depth_total() : Int !{} =
 test "a fold measures all three leaves, including the silent head" =
     expect depth_total() == 3
 ```
+
+The size and depth of a tree, and relations between its nodes such as
+c-command, are defined once for all label types in [tree
+addresses](../address.qvr.md), with an application to
+[binding](command.qvr.md).

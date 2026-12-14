@@ -222,12 +222,12 @@ In *the song, Bo thinks Jo sang*, the topic is the object of an embedded
 complement. We model the embedding with a graph in which following `comp`
 twice takes us back to the root. The object we reach after any odd number of
 `comp` steps is thus the same object, which also happens to be the topic.
-The [path expression](../paths.qvr.md) $\mathtt{comp}^{\ast}\, \mathtt{obj}$
+The [path expression](../paths.qvr.md) $\mathtt{comp}^{\ast}\ \mathtt{obj}$
 matches infinitely many paths in this graph, and the test establishes that
 one of them shares its endpoint with `topic`.
 
 Allowing the empty path as an alternative to `comp` at each step, as in
-$(\varepsilon + \mathtt{comp})^{\ast}\, \mathtt{obj}$, should preserve this
+$(\varepsilon + \mathtt{comp})^{\ast}\ \mathtt{obj}$, should preserve this
 identity, even though the body of the star can then be traversed without
 making progress. The two negative expectations show that the star is needed,
 since the root itself has no `obj`, and that the final step is checked,

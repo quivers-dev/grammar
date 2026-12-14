@@ -34,14 +34,14 @@ is, if $k_i = k_j$ implies $v_i = v_j$. A consistent bundle denotes a finite
 [partial function](https://en.wikipedia.org/wiki/Partial_function)
 
 $$
-[\![B]\!] : \mathrm{Attr} \rightharpoonup \mathrm{Val}
-\qquad [\![B]\!](k_i) = v_i
+\mathrm{den}(B) : \mathrm{Attr} \rightharpoonup \mathrm{Val}
+\qquad \mathrm{den}(B)(k_i) = v_i
 $$
 
 and two consistent bundles that differ only in the order or the repetition of
 their pairs denote the same function. The operation `lookup` reads a bundle as
 written, returning the value of the first pair for an attribute, which is
-$[\![B]\!](k)$ whenever $B$ is consistent.
+$\mathrm{den}(B)(k)$ whenever $B$ is consistent.
 
 ```qvr
 import std.data as D
@@ -134,12 +134,12 @@ functions as sets of pairs, the join is their union, and it exists just in
 case the union is itself a function.
 
 $$
-f \sqcup g =
-\begin{cases}
-f \cup g & \text{if } f(k) = g(k) \text{ for all } k \in \mathrm{dom}(f) \cap \mathrm{dom}(g) \\
-\text{undefined} & \text{otherwise}
-\end{cases}
+f \sqcup g = f \cup g
+\qquad \text{if } f(k) = g(k) \text{ for all } k \in \mathrm{dom}(f) \cap \mathrm{dom}(g)
 $$
+
+If the two functions disagree on some shared attribute, $f \sqcup g$ is
+undefined.
 
 The operation `unify` computes this join by collecting the right bundle into
 the empty bundle and then the left bundle into the result. It returns

@@ -460,7 +460,7 @@ union of their descriptions together with one further fact, which identifies
 the root of one with a node of the other.
 
 $$
-F \sqcup_{p, \pi} G = \mathrm{solve}\bigl(\Phi_F \cup \Phi_G' \cup \lbrace \mathtt{Same}(\delta^{\ast}_F(q_p, \pi),\ r_G') \rbrace\bigr)
+F \sqcup_{p, \pi} G = \mathrm{solve}\bigl(\Phi_F \cup \Phi_G' \cup \lbrace \mathtt{Same}(\delta_F^{\ast}(q_p, \pi),\ r_G') \rbrace\bigr)
 $$
 
 Here $\Phi_G'$ is the description of $G$ with its node names shifted past
@@ -521,7 +521,7 @@ retains precisely the nodes reachable from $q$, including any of these nodes
 that the result shares with the argument.
 
 $$
-F|_q = \bigl(\lbrace \delta^{\ast}(q, \pi) : \pi \in \mathrm{Attr}^{\ast} \rbrace,\ \langle q \rangle,\ \theta,\ \delta\bigr)
+\mathrm{proj}(F, q) = \bigl(\lbrace \delta^{\ast}(q, \pi) : \pi \in \mathrm{Attr}^{\ast} \rbrace,\ \langle q \rangle,\ \theta,\ \delta\bigr)
 $$
 
 The operation `project` returns `D.None` if the graph does not mention $q$,

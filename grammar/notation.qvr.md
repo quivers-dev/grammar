@@ -46,13 +46,13 @@ export notation Attributes for Description
 
 ## Interpreting the description
 
-The interpretation $[\![\cdot]\!]$ maps each description to a bundle by
+The interpretation $\mathrm{bundle}$ maps each description to a bundle by
 structural recursion.
 
 $$
-[\![\varnothing]\!] = \mathtt{Empty}
+\mathrm{bundle}(\varnothing) = \mathtt{Empty}
 \qquad
-[\![k = v \mid d]\!] = \mathtt{Feature}(k, v, [\![d]\!])
+\mathrm{bundle}(k = v \mid d) = \mathtt{Feature}(k, v, \mathrm{bundle}(d))
 $$
 
 Since `bundle` preserves the order in which we write the pairs, it

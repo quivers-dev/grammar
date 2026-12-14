@@ -89,11 +89,15 @@ its daughters. The operation `fold` captures this pattern once, as a
 the address $u$ of each node.
 
 $$
-\begin{aligned}
-\mathrm{fold}_u(\mathtt{Tip}(a, \ell)) &= \mathit{tip}(a, \ell, u) \\
-\mathrm{fold}_u(\mathtt{DerivationBranch}(a, \langle t_0, \ldots, t_{m-1} \rangle)) &= \mathit{branch}(a, u, \langle \mathrm{fold}_{u0}(t_0), \ldots, \mathrm{fold}_{u(m-1)}(t_{m-1}) \rangle)
-\end{aligned}
+\mathrm{fold}(\mathtt{Tip}(a, \ell),\ u) = \mathit{tip}(a, \ell, u)
 $$
+
+$$
+\mathrm{fold}(\mathtt{DerivationBranch}(a, \langle t_0, \ldots, t_{m-1} \rangle),\ u) = \mathit{branch}(a, u, \langle \mathrm{fold}(t_0, u0), \ldots, \mathrm{fold}(t_{m-1}, u(m-1)) \rangle)
+$$
+
+Here $ui$ is the address $u$ extended by the daughter index $i$, and the
+fold of a whole tree starts at $u = \varepsilon$.
 
 The leaf function receives the occurrence. The branch function receives the
 label, the address of the branch, and the results for its daughters in proof

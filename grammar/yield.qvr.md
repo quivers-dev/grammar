@@ -77,7 +77,7 @@ Consider two constituents with yields $\langle p, r \rangle$ and $\langle q, s
 must occur between the two components of the first. The yield function is
 
 $$
-f(\langle x_1, x_2 \rangle, \langle y_1, y_2 \rangle) = x_1\, y_1\, x_2\, y_2
+f(\langle x_1, x_2 \rangle, \langle y_1, y_2 \rangle) = x_1 \ y_1 \ x_2 \ y_2
 $$
 
 which is linear and nonerasing: each component of each argument occurs exactly

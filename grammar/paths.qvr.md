@@ -26,7 +26,7 @@ A path expression is a term of the following grammar, where $k$ ranges over
 attributes.
 
 $$
-\rho \ ::= \ \varepsilon \quad | \quad k \quad | \quad \rho + \rho \quad | \quad \rho\,\rho \quad | \quad \rho^{\ast}
+\rho \ ::= \ \varepsilon \quad | \quad k \quad | \quad \rho + \rho \quad | \quad \rho \ \rho \quad | \quad \rho^{\ast}
 $$
 
 Each expression denotes a set of paths $L(\rho) \subseteq
@@ -35,7 +35,7 @@ empty path, $L(k)$ only the one-step path $k$, and sum, concatenation, and
 [star](https://en.wikipedia.org/wiki/Kleene_star) denote union,
 concatenation, and iteration. The constructors `Epsilon`, `Step`, `Either`,
 `Then`, and `Star` correspond to the five productions. The dependency above
-is the expression $\mathtt{comp}^{\ast}\, \mathtt{obj}$.
+is the expression $\mathtt{comp}^{\ast}\ \mathtt{obj}$.
 
 ```qvr
 import grammar.structures as G
@@ -85,13 +85,19 @@ The set $R_\rho(S)$ can be computed by recursion on $\rho$ without
 enumerating $L(\rho)$, which may be infinite.
 
 $$
-\begin{aligned}
-R_\varepsilon(S) &= S &
-R_k(S) &= \lbrace \delta(q, k) : q \in S \rbrace \\
-R_{\rho + \sigma}(S) &= R_\rho(S) \cup R_\sigma(S) &
-R_{\rho\sigma}(S) &= R_\sigma(R_\rho(S)) \\
-R_{\rho^{\ast}}(S) &= \bigcup_{n \ge 0} R_\rho^{\,n}(S)
-\end{aligned}
+R_\varepsilon(S) = S
+\qquad\qquad
+R_k(S) = \lbrace \delta(q, k) : q \in S \rbrace
+$$
+
+$$
+R_{\rho + \sigma}(S) = R_\rho(S) \cup R_\sigma(S)
+\qquad\qquad
+R_{\rho\sigma}(S) = R_\sigma(R_\rho(S))
+$$
+
+$$
+R_{\rho^{\ast}}(S) = \bigcup_{n \ge 0} R_\rho^{n}(S)
 $$
 
 To interpret `Then(p, q)`, we follow `q` from each node we can reach by
@@ -138,7 +144,7 @@ where
 
 A functional uncertainty equation relates the value of an uncertain path to
 another value. On the existential reading of the equation, it suffices that
-one of the paths matching $\mathtt{comp}^{\ast}\, \mathtt{obj}$ and one of
+one of the paths matching $\mathtt{comp}^{\ast}\ \mathtt{obj}$ and one of
 the paths matching the description of the topic lead to the same node. For
 roots $q_a$ and $q_b$ and expressions $\rho$ and $\sigma$, the test is
 

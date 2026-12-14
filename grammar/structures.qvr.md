@@ -1,17 +1,55 @@
 # Which paths have the same value?
 
 Suppose that the object of a matrix predicate also serves as the subject of an
-embedded predicate. Specifying that both arguments are third person leaves open
-whether they are the same argument. Identifying the two paths in a feature
-structure makes a stronger prediction. Any further constraint we impose on the
-object must also hold of the embedded subject.
+embedded predicate, as in *Jo persuaded Bo to leave*. Specifying that both
+arguments are third person leaves open whether they are the same argument.
+Identifying the two paths in a [feature
+structure](https://en.wikipedia.org/wiki/Feature_structure) makes a stronger
+prediction: any further constraint we impose on the object must also hold of
+the embedded subject.
 
-We describe a graph by specifying the sorts of particular nodes, the values of
-particular attributes at those nodes, and which nodes we take to be identical. A
-node’s name is an integer local to the description. Following [Wintner and
-Francez (1995, §§2–3)](https://aclanthology.org/1995.iwpt-1.33/), we order the
-roots of a multirooted feature structure so that we can refer separately to each
-daughter and to the mother in a rule.
+This module represents feature structures as rooted, labeled graphs and
+provides (i) a description language of sort, arc, and identity facts, (ii) a
+solver that turns a description into the graph it describes or reports that
+there is none, (iii) unification at a root or at the value of a path, and
+(iv) projection onto the part of a graph reachable from a node.
+
+## Graphs and descriptions
+
+Following [Kasper and Rounds (1986)](https://doi.org/10.3115/981131.981166)
+and [Carpenter (1992)](https://doi.org/10.1017/CBO9780511530098), we take a
+feature structure over attributes $\mathrm{Attr}$ and
+[sorts](sorts.qvr.md) $\mathrm{Sort}$ to be a tuple
+
+$$
+F = (Q,\ \bar{q},\ \theta,\ \delta)
+\qquad \theta : Q \to \mathrm{Sort}
+\qquad \delta : Q \times \mathrm{Attr} \rightharpoonup Q
+$$
+
+wherein $Q$ is a finite set of nodes, $\bar{q} = \langle q_0, \ldots, q_{m-1}
+\rangle$ is a nonempty sequence of roots, $\theta$ assigns each node a sort,
+and $\delta$ is a partial function that gives the value of an attribute at a
+node. Every node must be reachable from some root. Because $\delta$ is a
+function of the node and the attribute, the graph is deterministic: a node
+has at most one value for each attribute.
+
+We allow several roots, following [Wintner and Francez (1995,
+§§2–3)](https://aclanthology.org/1995.iwpt-1.33/), so that a single
+*multirooted* structure can represent a rule. We order the roots so that we
+can refer separately to each daughter and to the mother, and structure shared
+between two roots expresses what the rule requires them to have in common.
+
+A description of a graph is a list of facts about nodes, which are named by
+integers local to the description.
+
+- `Typed(i, s)` requires that $\theta(i) \le s$.
+- `Arc(i, k, j)` requires that $\delta(i, k) = j$.
+- `Same(i, j)` requires that $i$ and $j$ be the same node.
+
+A `Graph` pairs a list of roots with a list of facts, and `rooted` builds a
+graph with the single root $0$. The type `Cycles` names the two policies on
+cyclic graphs that we discuss [below](#cycles-and-sharing).
 
 ```qvr
 import std.data as D
@@ -35,10 +73,21 @@ export define rooted(facts : D.List[Fact]) : Graph !{} =
 
 ## Reading a solved graph
 
-If we leave a node’s sort unspecified, the node is still available as a value of
-sort `AnySort`. But if we leave an attribute unspecified, a path through that
-attribute is undefined. Thus, finding that two paths are both undefined does not
-establish that they have the same value.
+The value of a path $\pi = k_1 \cdots k_n$ from a node $q$ is obtained by
+iterating $\delta$.
+
+$$
+\delta^{\ast}(q, \varepsilon) = q
+\qquad\qquad
+\delta^{\ast}(q, k\pi) = \delta^{\ast}(\delta(q, k), \pi)
+$$
+
+The operations `label`, `follow`, and `walk` compute $\theta$, $\delta$, and
+$\delta^{\ast}$ on a graph whose description has been solved. If we leave a
+node's sort unspecified, the node is still available as a value of sort
+$\top$. But if we leave an attribute unspecified, a path through that
+attribute is undefined. Thus, finding that two paths are both undefined does
+not establish that they have the same value.
 
 ```qvr
 export define label(g : Graph, id : Int) : S.Sort !{} =
@@ -84,7 +133,19 @@ export define walk(g : Graph, id : Int, path : D.List[String]) : D.Option[Int] !
 
 Solving an equation may change the name of a node serving as a root. Since we
 keep the roots in the same order, we can still refer to the second daughter by
-its position after unifying the first with a lexical entry.
+its position after unifying the first with a lexical entry. The operation
+`at` evaluates $\delta^{\ast}(q_p, \pi)$ for the root at position $p$, and
+`shared` decides the path equation
+
+$$
+q_a \cdot \pi \doteq q_b \cdot \pi'
+\iff
+\delta^{\ast}(q_a, \pi) \text{ and } \delta^{\ast}(q_b, \pi') \text{ are defined and equal}
+$$
+
+which is the sense in which two paths have the same value, as opposed to two
+values of the same sort. The operation `outgoing` lists the attributes
+defined at a node together with their values.
 
 ```qvr
 #! Look up a root by its position in the description, which is invariant under
@@ -127,9 +188,10 @@ where
 ## Identifying nodes
 
 Node identifiers are local to a description. To combine two descriptions, we
-shift the identifiers in one beyond the range used by the other. When an
-equation requires two nodes to be identical, we replace the second identifier
-with the first throughout the graph, including in the list of roots.
+shift the identifiers in one beyond the range used by the other, so that the
+two sets of names are disjoint. When an equation requires two nodes to be
+identical, we replace the second identifier with the first throughout the
+graph, including in the list of roots.
 
 ```qvr
 family Renaming : Type
@@ -176,10 +238,24 @@ define rename_facts(r : Renaming, xs : D.List[Fact]) : D.List[Fact] !{} =
 
 ## Functionality
 
-If we identify *i* and *j*, what happens to the values of `head` at *i* and *j*?
-Since an attribute is a function, we must identify these values as well. Each
-identification of distinct nodes reduces the number of nodes in the graph, so we
-can repeat this procedure to closure even if the graph contains a cycle.
+If we identify $i$ and $j$, what happens to the values of `head` at $i$ and
+$j$? Since $\delta$ is a function, we must identify these values as well. The
+nodes that a description forces to be identical are thus given by the least
+equivalence relation $\approx$ that contains the `Same` facts and is closed
+under the following rule.
+
+$$
+\frac{i \approx i' \qquad \delta(i, k) = j \qquad \delta(i', k) = j'}{j \approx j'}
+$$
+
+This is the least [congruence](https://en.wikipedia.org/wiki/Congruence_relation)
+generated by the equations, and the solved graph is the quotient of the
+description by it. The operation `quotient` computes it by rewriting. It
+applies one identification at a time, renaming throughout, and whenever a
+node has two arcs for the same attribute with distinct targets it adds the
+identification of those targets. Each identification of distinct nodes
+reduces the number of nodes in the graph, so the procedure terminates even
+if the graph contains a cycle.
 
 ```qvr
 define quotient(roots : D.List[Int], facts : D.List[Fact], todo : D.List[Fact]) : Graph !{} =
@@ -204,8 +280,19 @@ define quotient(roots : D.List[Int], facts : D.List[Fact], todo : D.List[Fact]) 
 ## Collecting sort requirements
 
 Once we have closed the equations under functionality, we know which sort
-requirements apply to the same node. We can now find the [meet](sorts.qvr.md) of
-all the sorts required at each node and retain a single copy of each arc.
+requirements apply to the same node. The sort of a node in the solved graph is
+the [meet](sorts.qvr.md) of all the sorts that the description requires of
+the nodes identified with it.
+
+$$
+\theta([i]) = \bigwedge \lbrace s : \mathtt{Typed}(j, s) \text{ is a fact and } j \approx i \rbrace
+$$
+
+The description has no solution if this meet does not exist. We compute the
+meet of all the requirements at once and not pairwise, since a set of sorts
+can have a meet though some pair of its members does not. The same pass
+retains a single copy of each arc and discards the identity facts, which the
+quotient has already applied.
 
 ```qvr
 define gather(i : Int, facts : D.List[Fact], requirements : D.List[S.Sort]) : D.List[S.Sort] * D.List[Fact] !{} =
@@ -244,14 +331,27 @@ define coalesce(h : S.Hierarchy, todo : D.List[Fact], facts : D.List[Fact]) : D.
 
 ## Cycles and sharing
 
-If two daughters agree, following `head.agr` from either daughter may take us to
-the same node. This is an instance of reentrancy. To establish that a graph
-contains a cycle, we must reach a node twice along a single path. We thus keep
-track separately of the nodes on the current path and the nodes we have visited
-anywhere in the graph.
+If two daughters agree, following `head.agr` from either daughter may take us
+to the same node. This is an instance of
+*reentrancy*, wherein two distinct paths have the same value. Reentrancy
+makes the graph a directed acyclic graph that is not a tree, but it does not
+by itself make the graph cyclic. A cycle arises only when some nonempty path
+leads from a node back to that node.
 
-Only `Rational` permits a return to a node on the current path. Both policies
-require atomic symbols to be leaves.
+$$
+\delta^{\ast}(q, \pi) = q \quad \text{for some } q \in Q \text{ and } \pi \ne \varepsilon
+$$
+
+To establish that a graph contains a cycle, we must thus reach a node twice
+along a single path. We keep track separately of the nodes on the current
+path and the nodes we have visited anywhere in the graph, and only the former
+signal a cycle.
+
+The two policies differ in whether a cycle is an error. `Acyclic` rejects any
+graph with a cycle. `Rational` accepts it, where the name reflects the fact
+that a cyclic graph unfolds into an infinite tree with finitely many distinct
+subtrees. Both policies require atomic symbols to be leaves: a node of sort
+`Symbol(a)` has no outgoing arcs.
 
 ```qvr
 define identifiers(xs : D.List[Fact], ids : D.List[Int]) : D.List[Int] !{} =
@@ -303,11 +403,22 @@ where
 
 ## Solving a description
 
-Before solving the equations, we check that the subtype hierarchy is acyclic and
-that node identifiers are nonnegative. We then identify nodes, combine the
-sort requirements on each, and check reachability from the roots. Which
-attributes a node of a particular sort can bear is a further question, addressed
-in the discussion of [appropriateness](appropriateness.qvr.md).
+A description $\Phi$ with roots $\bar{q}$ has a solution under a hierarchy
+and a policy on cycles just in case the following conditions hold.
+
+1. The list of roots is nonempty, the hierarchy is
+   [valid](sorts.qvr.md), and every node identifier is nonnegative.
+2. The meet of the sort requirements exists at every node of the quotient.
+3. No symbol has an outgoing arc, and under `Acyclic` no cycle is reachable
+   from a root.
+4. Every node that the description mentions is reachable from a root.
+
+When they hold, `solve` returns the quotient graph, in which each node bears
+at most one sort fact and at most one arc for each attribute. This graph is
+the least informative graph that satisfies $\Phi$, in the sense of the
+subsumption order defined in [graph comparison](comparison.qvr.md). Which
+attributes a node of a particular sort can bear is a further question,
+addressed in the discussion of [appropriateness](appropriateness.qvr.md).
 
 ```qvr
 #! Close the equations under functionality and check reachability, sort
@@ -341,14 +452,31 @@ export define solve(h : S.Hierarchy, cycles : Cycles, g : Graph) : D.Option[Grap
             return D.None
 ```
 
-## Applying a restriction at one path
+## Unification at a root or a path
 
-To combine a lexical description with a rule, we can identify its single root
-with a particular daughter using `unify_at`. We can also identify it with the
-value of a path starting at that daughter using `unify_path`, provided that the
-path is already defined. In either case, the refinement applies to all paths
-that end at the same node. The [agreement example](examples/conformance.qvr.md)
-illustrates how a constraint on the subject can thereby constrain the predicate.
+The unification $F \sqcup G$ of two feature structures is the least
+informative structure that both subsume. It can be computed by solving the
+union of their descriptions together with one further fact, which identifies
+the root of one with a node of the other.
+
+$$
+F \sqcup_{p, \pi} G = \mathrm{solve}\bigl(\Phi_F \cup \Phi_G' \cup \lbrace \mathtt{Same}(\delta_F^{\ast}(q_p, \pi),\ r_G') \rbrace\bigr)
+$$
+
+Here $\Phi_G'$ is the description of $G$ with its node names shifted past
+those of $F$, and $r_G'$ is its single root. To combine a lexical description
+with a rule, we can identify its root with a particular daughter using
+`unify_at`, which takes $\pi = \varepsilon$. We can also identify it with the
+value of a path starting at that daughter using `unify_path`, provided that
+the path is already defined in $F$. Both operations fail if either input
+lacks a solution, if the input $G$ has more than one root, or if the combined
+description lacks a solution.
+
+In either case, the refinement applies to all paths that end at the same
+node, and the roots of $F$ keep their positions. The [agreement
+example](examples/conformance.qvr.md) illustrates how a constraint on the
+subject can thereby constrain the predicate. The operation `unify` is the
+special case in which $F$ too has a single root.
 
 ```qvr
 #! Unify the input with the selected root of the rule, preserving the other
@@ -388,9 +516,16 @@ export define unify(h : S.Hierarchy, cycles : Cycles, left : Graph, right : Grap
 ## Projecting the result
 
 Having combined a functor with its argument, we may be interested only in the
-description of the result. Projecting onto the result retains precisely the
-nodes reachable from it, including any of these nodes that the result shares
-with the argument.
+description of the result. The projection of a solved graph onto a node $q$
+retains precisely the nodes reachable from $q$, including any of these nodes
+that the result shares with the argument.
+
+$$
+\mathrm{proj}(F, q) = \bigl(\lbrace \delta^{\ast}(q, \pi) : \pi \in \mathrm{Attr}^{\ast} \rbrace,\ \langle q \rangle,\ \theta,\ \delta\bigr)
+$$
+
+The operation `project` returns `D.None` if the graph does not mention $q$,
+and `nodes` returns the set of all node names in a graph.
 
 ```qvr
 #! Project a solved graph onto the subgraph reachable from one node.
@@ -438,3 +573,18 @@ export define nodes(g : Graph) : D.Set[Int] !{} =
     let ids <- identifiers(facts, roots)
     D.set_from_list[Int](D.ord_int, ids)
 ```
+
+The operations here build and combine graphs. To ask whether one graph is at
+least as informative as another, or what two graphs have in common, see
+[graph comparison](comparison.qvr.md). To check a graph against declarations
+of which sorts bear which attributes, see
+[appropriateness](appropriateness.qvr.md), and to query it with a regular
+expression over attributes, see [path queries](paths.qvr.md). For
+descriptions whose values are all atomic, [feature bundles](features.qvr.md)
+provide the same order with less machinery.
+
+## References
+
+- Carpenter, B. (1992). *The logic of typed feature structures*. Cambridge University Press. [doi:10.1017/CBO9780511530098](https://doi.org/10.1017/CBO9780511530098)
+- Kasper, R. T., & Rounds, W. C. (1986). A logical semantics for feature structures. *Proceedings of the 24th Annual Meeting of the Association for Computational Linguistics*, 257–266. [doi:10.3115/981131.981166](https://doi.org/10.3115/981131.981166)
+- Wintner, S., & Francez, N. (1995). Parsing with typed feature structures. *Proceedings of the Fourth International Workshop on Parsing Technologies*, 273–287. [aclanthology.org/1995.iwpt-1.33](https://aclanthology.org/1995.iwpt-1.33/)

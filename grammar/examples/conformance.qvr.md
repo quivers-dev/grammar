@@ -1,11 +1,38 @@
 # What does a successful unification preserve?
 
-Two daughters may agree without sharing a head. To see how, consider a variant
-of the analysis in [Wintner and Francez (1995, Appendix
-A)](https://aclanthology.org/1995.iwpt-1.33/). We identify the mother’s head
-with the head of the second daughter. We identify only the values of `agr` on
-the two daughters’ heads, leaving the heads themselves distinct. A
-[multirooted feature structure](../structures.qvr.md) records these equations.
+Two daughters may agree without sharing a head. In *the dog barks*, the
+subject and the predicate have the same value for agreement, but the head of
+the sentence is the head of the predicate alone. To state a rule of this
+kind, we need to distinguish two paths that have the same value from two
+paths that have values of the same sort.
+
+The sections below test eight properties of [feature
+structures](../structures.qvr.md), beginning with this distinction, each on
+the smallest graph that exhibits it: (i) sharing across the roots of a rule; (ii) the difference
+between sharing and cycles; (iii) functionality below an identification;
+(iv) subsumption and generalization under control; (v) subsumption between
+cyclic graphs; (vi) inherited appropriateness; (vii) unbounded paths; and
+(viii) meets of more than two sorts.
+
+## A rule with three roots
+
+Consider a variant of the analysis in [Wintner and Francez (1995, Appendix
+A)](https://aclanthology.org/1995.iwpt-1.33/). A [multirooted feature
+structure](../structures.qvr.md) with roots $q_0$, $q_1$, and $q_2$
+represents a rule with two daughters and a mother, and it imposes two path
+equations.
+
+$$
+q_2 \cdot \mathtt{head} \doteq q_1 \cdot \mathtt{head}
+\qquad\qquad
+q_0 \cdot \mathtt{head}\ \mathtt{agr} \doteq q_1 \cdot \mathtt{head}\ \mathtt{agr}
+$$
+
+The first identifies the mother's head with the head of the second daughter.
+The second identifies only the values of `agr` on the two daughters' heads,
+leaving the heads themselves distinct. A lexical entry, built by `inflected`,
+is a single-rooted graph that specifies a number at the end of the path
+`head agr number`.
 
 ```qvr
 import grammar.structures as G
@@ -31,10 +58,14 @@ define inflected(number : String) : G.Graph !{} =
 ## Unifying one daughter at a time
 
 To see what the identification of the two agreement values predicts, we first
-specify that the subject is singular. Unifying the predicate with the second
-daughter should then succeed just in case the predicate is compatible with
-singular number. If it succeeds, following `head.agr.number` from the subject
-and from the mother should take us to the same node.
+specify that the subject is singular, [unifying](../structures.qvr.md) its
+entry with the root at position $0$. Unifying the predicate with the root at
+position $1$ should then succeed just in case the predicate is compatible
+with singular number, since the number values of the two entries are
+identified by way of the shared `agr` node. If it succeeds, following `head
+agr number` from the subject and from the mother should take us to the same
+node. This is the prediction for *the dog barks*, and the failure of the
+second unification is the prediction for *the dog bark*.
 
 ```qvr
 define agree(first : String, second : String) : Bool !{} =
@@ -63,11 +94,14 @@ test "path sharing across daughters and mother" =
 
 A path that takes us back to the node at which we started induces a cycle.
 Having two paths that end at the same node need not induce one. We can thus
-distinguish the two policies on cycles by equating a node with the value of its
-own `next` attribute.
+distinguish the two [policies on cycles](../structures.qvr.md) by equating a
+node with the value of its own `next` attribute: `Rational` accepts the
+resulting graph and `Acyclic` rejects it, while both accept a graph in which
+two attributes of one node share a value.
 
-Both policies require reachability from a root, nonnegative node identifiers,
-and atomic symbols at leaves.
+Both policies also require every node to be reachable from a root, node
+identifiers to be nonnegative, and atomic symbols to be leaves. The last
+three expectations test these requirements in turn.
 
 ```qvr
 define feasible(policy : G.Cycles, facts : D.List[G.Fact]) : Bool !{} =
@@ -86,10 +120,20 @@ test "a cycle is distinct from structure sharing" =
 
 ## Functionality below the point of identification
 
-Since `p` is a function, the two `p` arcs out of node 0 force us to identify
-nodes 1 and 2. Applying the same reasoning to `v` now forces us to identify a
-singular value with a plural one. A procedure that stopped after identifying the
-parents would thus incorrectly accept this description.
+Since `p` is a function, the two `p` arcs out of node $0$ force us to
+identify nodes $1$ and $2$. Applying the same reasoning to `v` forces us in
+turn to identify a singular value with a plural one, and no sort is below
+both symbols.
+
+$$
+\frac{0 \approx 0 \qquad \delta(0, \mathtt{p}) = 1 \qquad \delta(0, \mathtt{p}) = 2}{1 \approx 2}
+\qquad\qquad
+\frac{1 \approx 2 \qquad \delta(1, \mathtt{v}) = 3 \qquad \delta(2, \mathtt{v}) = 4}{3 \approx 4}
+$$
+
+A procedure that stopped after identifying the parents would thus
+incorrectly accept this description. The test confirms that the closure is
+computed to a fixed point.
 
 ```qvr
 test "unique values are enforced after equating parents" =
@@ -99,12 +143,18 @@ test "unique values are enforced after equating parents" =
 ## Control and shared paths
 
 In the analysis in [Yasukawa (1984, Fig.
-6)](https://aclanthology.org/P84-1074/), the matrix object also serves as the
-subject of the embedded predicate. The node identifiers can vary independently
-of whether the two paths converge, so we use [graph
-generalization](../comparison.qvr.md) to compare what the paths require. If only one
+6)](https://doi.org/10.3115/980491.980565), the matrix object also serves as
+the subject of the embedded predicate, as in *Jo persuaded Bo to leave*. The
+graph `coindexed(i, j)` has an `obj` arc to node $i$ and an `xcomp subj` path
+to node $j$, so that the two paths converge just in case $i = j$.
+
+The node identifiers can vary independently of whether the two paths
+converge, so we use [subsumption and generalization](../comparison.qvr.md)
+to compare what the paths require. A graph that keeps the paths apart
+subsumes one that identifies them, and not conversely. And if only one
 description requires that the two paths converge, we should lose this
-requirement in generalizing the descriptions.
+requirement in generalizing the descriptions, whichever of the two comes
+first.
 
 ```qvr
 define coindexed(i : Int, j : Int) : G.Graph !{} =
@@ -129,9 +179,12 @@ test "a shared object also serves as the embedded subject" =
 ## A cycle at the root
 
 The first graph requires that following `f` from the root take us back to the
-root. A graph in which `f` takes us to a second node that bears this relation to
-itself also contains a cycle. But we cannot map the root of the first graph to
-the root of the second while preserving the `f` arc.
+root. A graph in which `f` takes us to a second node that bears this relation
+to itself also contains a cycle. But we cannot map the root of the first
+graph to the root of the second while preserving the `f` arc: the morphism
+$h$ would need to satisfy both $h(0) = 0$, since roots map to roots, and
+$h(0) = h(\delta(0, \mathtt{f})) = \delta'(0, \mathtt{f}) = 1$. Subsumption
+thus fails, though each graph subsumes itself.
 
 ```qvr
 test "a finite map witnesses subsumption on cyclic graphs" =
@@ -142,9 +195,11 @@ test "a finite map witnesses subsumption on cyclic graphs" =
 ## Checking inherited constraints at a leaf
 
 Does a word satisfy the requirement it inherits from *sign* if we leave `agr`
-unspecified? A partial description allows us to do so, while a total description
-requires a value. The two policies agree on which values `agr` can take and
-which other attributes a word can bear.
+unspecified? Under the [partial policy](../appropriateness.qvr.md) it does,
+while the total policy requires a value. The two policies agree on which
+values `agr` can take and which other attributes a word can bear: a value of
+the undeclared sort *case* is rejected, as is an attribute that no
+declaration introduces.
 
 ```qvr
 define agreement(typing : A.Typing, arcs : D.List[G.Fact]) : Bool !{} =
@@ -163,11 +218,20 @@ test "appropriateness is inherited and covers terminal nodes" =
 
 ## Following arbitrarily many complements
 
-Following `comp` twice takes us back to the root. The object we reach after any
-odd number of `comp` steps is thus the same object, which also happens to be the
-topic. Allowing the empty path as an alternative to `comp` at each step should
-preserve this identity, even though there are now arbitrarily many ways to reach
-the object.
+In *the song, Bo thinks Jo sang*, the topic is the object of an embedded
+complement. We model the embedding with a graph in which following `comp`
+twice takes us back to the root. The object we reach after any odd number of
+`comp` steps is thus the same object, which also happens to be the topic.
+The [path expression](../paths.qvr.md) $\mathtt{comp}^{\ast}\ \mathtt{obj}$
+matches infinitely many paths in this graph, and the test establishes that
+one of them shares its endpoint with `topic`.
+
+Allowing the empty path as an alternative to `comp` at each step, as in
+$(\varepsilon + \mathtt{comp})^{\ast}\ \mathtt{obj}$, should preserve this
+identity, even though the body of the star can then be traversed without
+making progress. The two negative expectations show that the star is needed,
+since the root itself has no `obj`, and that the final step is checked,
+since no node has a `subj`.
 
 ```qvr
 define topic(path : P.Path) : Bool !{} =
@@ -184,10 +248,12 @@ test "unbounded functional paths over a cyclic graph" =
 
 ## Combining all the restrictions on a node
 
-A node of both sort *a* and sort *b* could be of sort *c* or sort *d*, neither
-of which is a subtype of the other. If we further require that the node be of
-sort *c*, the description has a unique solution. We should obtain this solution
-whether we impose the last requirement before or after the other two.
+A node of both sort $a$ and sort $b$ could be of sort $c$ or sort $d$,
+neither of which is a subtype of the other. If we further require that the
+node be of sort $c$, the description has a unique solution, since
+$\bigwedge \lbrace a, b, c \rbrace = c$ in the [sort
+hierarchy](../sorts.qvr.md). We should obtain this solution whether we
+impose the last requirement before or after the other two.
 
 ```qvr
 test "a third sort can resolve an ambiguous pair in either order" =
@@ -201,3 +267,13 @@ test "a third sort can resolve an ambiguous pair in either order" =
     expect G.solve(h, G.Acyclic, x) == D.Some(z)
     expect G.solve(h, G.Acyclic, y) == D.Some(z)
 ```
+
+These tests fix the behavior of the graph operations on the cases where an
+incomplete implementation would be most likely to go wrong. For the
+corresponding properties of descriptions without shared values, see the
+[agreement example](attributes.qvr.md).
+
+## References
+
+- Wintner, S., & Francez, N. (1995). Parsing with typed feature structures. *Proceedings of the Fourth International Workshop on Parsing Technologies*, 273–287. [aclanthology.org/1995.iwpt-1.33](https://aclanthology.org/1995.iwpt-1.33/)
+- Yasukawa, H. (1984). LFG system in Prolog. *Proceedings of the 10th International Conference on Computational Linguistics and 22nd Annual Meeting of the Association for Computational Linguistics*, 358–361. [doi:10.3115/980491.980565](https://doi.org/10.3115/980491.980565)

@@ -6,9 +6,9 @@ the sentence is the head of the predicate alone. To state a rule of this
 kind, we need to distinguish two paths that have the same value from two
 paths that have values of the same sort.
 
-The sections below test this distinction and seven related properties of
-[feature structures](../structures.qvr.md), each on the smallest graph that
-exhibits it: (i) sharing across the roots of a rule; (ii) the difference
+The sections below test eight properties of [feature
+structures](../structures.qvr.md), beginning with this distinction, each on
+the smallest graph that exhibits it: (i) sharing across the roots of a rule; (ii) the difference
 between sharing and cycles; (iii) functionality below an identification;
 (iv) subsumption and generalization under control; (v) subsumption between
 cyclic graphs; (vi) inherited appropriateness; (vii) unbounded paths; and

@@ -20,7 +20,7 @@ context-free rewriting
 systems](https://en.wikipedia.org/wiki/Linear_context-free_rewriting_system)
 ([Vijay-Shanker, Weir, and Joshi, 1987](https://doi.org/10.3115/981175.981190))
 and the weakly equivalent multiple context-free grammars ([Seki, Matsumura, Fujii,
-and Kasami, 1991](https://doi.org/10.1016/0304-3975(91)90374-B)), let a
+and Kasami, 1991](https://doi.org/10.1016/0304-3975%2891%2990374-B)), let a
 nonterminal derive a tuple of strings and not a single string. Two quantities
 measure such a grammar. The *fan-out* of a nonterminal is the number of
 components in its yield, and the *rank* of a rule is the number of
@@ -119,6 +119,6 @@ during deduction, see [derivation trees](derivation.qvr.md).
 
 ## References
 
-- Seki, H., Matsumura, T., Fujii, M., & Kasami, T. (1991). On multiple context-free grammars. *Theoretical Computer Science*, 88(2), 191–229. [doi:10.1016/0304-3975(91)90374-B](https://doi.org/10.1016/0304-3975(91)90374-B)
+- Seki, H., Matsumura, T., Fujii, M., & Kasami, T. (1991). On multiple context-free grammars. *Theoretical Computer Science*, 88(2), 191–229. [doi:10.1016/0304-3975(91)90374-B](https://doi.org/10.1016/0304-3975%2891%2990374-B)
 - van Cranenburgh, A. (2012). Efficient parsing with linear context-free rewriting systems. *Proceedings of the 13th Conference of the European Chapter of the Association for Computational Linguistics*, 460–470. [aclanthology.org/E12-1047](https://aclanthology.org/E12-1047/)
 - Vijay-Shanker, K., Weir, D. J., & Joshi, A. K. (1987). Characterizing structural descriptions produced by various grammatical formalisms. *Proceedings of the 25th Annual Meeting of the Association for Computational Linguistics*, 104–111. [doi:10.3115/981175.981190](https://doi.org/10.3115/981175.981190)

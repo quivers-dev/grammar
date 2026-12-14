@@ -23,7 +23,7 @@ phrases might require that *the dog* combine only with a predicate that admits
 a singular subject. What the two grammars share is the form of the claim.
 
 Following [Shieber, Schabes, and Pereira
-(1995)](https://doi.org/10.1016/0743-1066(95)00035-I), we treat parsing as
+(1995)](https://doi.org/10.1016/0743-1066%2895%2900035-I), we treat parsing as
 deduction. For an input $w = w_1 \cdots w_n$, an *item* is a formula
 
 $$
@@ -148,4 +148,4 @@ The other modules fall into four groups.
 
 ## References
 
-- Shieber, S. M., Schabes, Y., & Pereira, F. C. N. (1995). Principles and implementation of deductive parsing. *The Journal of Logic Programming*, 24(1–2), 3–36. [doi:10.1016/0743-1066(95)00035-I](https://doi.org/10.1016/0743-1066(95)00035-I)
+- Shieber, S. M., Schabes, Y., & Pereira, F. C. N. (1995). Principles and implementation of deductive parsing. *The Journal of Logic Programming*, 24(1–2), 3–36. [doi:10.1016/0743-1066(95)00035-I](https://doi.org/10.1016/0743-1066%2895%2900035-I)

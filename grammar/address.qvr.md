@@ -453,8 +453,9 @@ below a leaf.
 ```qvr
 define selects() : Bool !{} =
     let t <- clause()
+    let top : D.List[Int] = D.Nil
     let object <- has_label(t, D.Cons(1, D.Cons(1, D.Nil)), D.Some("NP"))
-    let root <- has_label(t, D.Nil, D.Some("S"))
+    let root <- has_label(t, top, D.Some("S"))
     let beyond <- has_label(t, D.Cons(2, D.Nil), D.None)
     let negative <- has_label(t, D.Cons(-1, D.Nil), D.None)
     let below_leaf <- has_label(t, D.Cons(0, D.Cons(0, D.Cons(0, D.Nil))), D.None)
@@ -524,8 +525,9 @@ define measures() : Bool !{} =
 
 define enumerates() : Bool !{} =
     let t <- clause()
+    let top : D.List[Int] = D.Nil
     let addresses <- domain[String](t)
-    let expected = D.Cons(D.Nil, D.Cons(D.Cons(0, D.Nil), D.Cons(D.Cons(0, D.Cons(0, D.Nil)), D.Cons(D.Cons(1, D.Nil), D.Cons(D.Cons(1, D.Cons(0, D.Nil)), D.Cons(D.Cons(1, D.Cons(1, D.Nil)), D.Cons(D.Cons(1, D.Cons(1, D.Cons(0, D.Nil))), D.Nil)))))))
+    let expected = D.Cons(top, D.Cons(D.Cons(0, D.Nil), D.Cons(D.Cons(0, D.Cons(0, D.Nil)), D.Cons(D.Cons(1, D.Nil), D.Cons(D.Cons(1, D.Cons(0, D.Nil)), D.Cons(D.Cons(1, D.Cons(1, D.Nil)), D.Cons(D.Cons(1, D.Cons(1, D.Cons(0, D.Nil))), D.Nil)))))))
     D.List.eq[D.List[Int]](same_address, addresses, expected)
 
 test "size counts nodes and depth is the longest address" =
@@ -617,17 +619,18 @@ or to an address outside the domain.
 ```qvr
 define commands() : Bool !{} =
     let t <- clause()
+    let top : D.List[Int] = D.Nil
     let jo = D.Cons(0, D.Cons(0, D.Nil))
     let herself = D.Cons(1, D.Cons(1, D.Cons(0, D.Nil)))
     let a <- c_commands[String](t, jo, herself)
     let b <- c_commands[String](t, herself, jo)
     let c <- c_commands[String](t, herself, D.Cons(1, D.Cons(0, D.Nil)))
     let d <- c_commands[String](t, D.Cons(1, D.Nil), herself)
-    let e <- c_commands[String](t, D.Nil, herself)
+    let e <- c_commands[String](t, top, herself)
     let f <- c_commands[String](t, jo, D.Cons(2, D.Nil))
     let g <- c_commands[String](t, D.Cons(2, D.Nil), jo)
     let node <- branching_ancestor[String](t, jo)
-    let h <- D.Option.eq[D.List[Int]](same_address, node, D.Some(D.Nil))
+    let h <- D.Option.eq[D.List[Int]](same_address, node, D.Some(top))
     return a && not b && c && not d && not e && not f && not g && h
 
 test "c-command passes over unary steps and excludes dominance" =

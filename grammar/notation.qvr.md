@@ -19,7 +19,7 @@ A description is a term of the following grammar, where $k$ and $v$ range
 over strings.
 
 $$
-d ::= \varnothing \mid k = v \mid d
+d \ ::= \ \varnothing \quad \text{or} \quad k = v \mid d
 $$
 
 In `"person" = "3" | ∅`, the expression to the left of the vertical bar pairs

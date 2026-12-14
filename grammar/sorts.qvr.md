@@ -139,10 +139,11 @@ Reversing the order thus lets us use the same search in both cases: the flag
 The search has two steps. We first collect the lower (or upper) bounds of $R$
 among a finite set of candidates, and we then look for a candidate that is
 above (or below) all the others. Restricting attention to the candidates is
-sound because a lower bound of two or more sorts is either one of those sorts
-or strictly below one of them, and a sort that is strictly below another must
-occur as the first member of a declared pair. Thus, apart from the sorts in
-$R$ and $\top$, we need consider only sorts that occur in a declaration.
+sound because the meet of two or more sorts, when it exists, is a member of
+$R$, or $\top$, or a kind strictly below some kind in $R$, and a kind that is
+strictly below another must occur as the first member of a declared pair.
+Thus, apart from the sorts in $R$ and $\top$, we need consider only sorts
+that occur in a declaration.
 
 ```qvr
 define before(h : Hierarchy, down : Bool, x : Sort, y : Sort) : Bool !{} =
@@ -282,4 +283,4 @@ of three requirements imposed in either order.
 
 ## References
 
-- Carpenter, B. (1992). *The logic of typed feature structures: With applications to unification grammars, logic programs and constraint resolution*. Cambridge University Press. [doi:10.1017/CBO9780511530098](https://doi.org/10.1017/CBO9780511530098)
+- Carpenter, B. (1992). *The logic of typed feature structures*. Cambridge University Press. [doi:10.1017/CBO9780511530098](https://doi.org/10.1017/CBO9780511530098)

@@ -1,6 +1,6 @@
 [package]
 name = "grammar"
-version = "0.2.0"
+version = "0.3.0"
 quivers = ">=0.87"
 modules = [
     "grammar", "grammar.address", "grammar.features", "grammar.sign", "grammar.yield",
